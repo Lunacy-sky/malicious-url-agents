@@ -1,4 +1,14 @@
 """Screen 3 - Results & Analysis: the three algorithms side by side."""
+# [PDF 2.7 Ekran 3] Gereksinim -> bu dosyadaki karşılığı:
+#   "side-by-side evaluation measures (quality, runtime)" -> "Comparison" tablosu (skorlar + süre + bellek)
+#   "output examples (predictions ...)"                  -> "Output examples": tahminler, ağacın ilk seviyeleri,
+#                                                            özellik önemleri, Naive Bayes sınıf ortalamaları
+#   "charts and comparison tables"                       -> skor çubukları, sınıf başına F1, karışıklık matrisleri,
+#                                                            süre ve bellek grafikleri, McNemar ve çapraz doğrulama
+#   "Export results and plots"                           -> export_button: CSV tablolar + PNG grafikler tek ZIP
+# [TR] "Last workflow run" sekmesi: son iş akışının sonucu (workspace/5_execution.json + 6_evaluation.json).
+# [TR] "Performance experiments" sekmesi: PDF 4'teki deneyler (experiments/results/*.csv, LLM'siz çalıştırılır).
+# [TR] Buradaki tüm sayılar doğrudan araçların dosyalarından okunur; LLM'in yazdığı metinden DEĞİL.
 import io
 import zipfile
 

@@ -1,4 +1,13 @@
 """Screen 2 - Workflow Runner & Agent Monitor: talk to the main agent and watch the task agents."""
+# [PDF 2.7 Ekran 2] Gereksinim -> bu dosyadaki karşılığı:
+#   "Enter the task in natural language, start the workflow, answer the questions of the main agent"
+#        -> monitor(): sohbet kutusu (st.chat_input) + soru gelince Yes / No düğmeleri
+#   "Show which task agent is currently running"       -> "Working: <ajan>" kutusu (session.current_agent)
+#   "Display the messages between the main agent and the task agents (start messages and reports)"
+#        -> "Messages between the agents" akışı: start (mavi), report (yeşil/kırmızı), rule (turuncu), tool (gri)
+#   "Display real-time progress and status of each task" -> sağdaki ilerleme çubuğu + her ajanın durum rozeti
+#   (ek) her LLM çağrısında gönderilen ve alınan mesajlar -> llm_calls() bölümü (PDF 2.6)
+# [TR] Ajanlar arka planda çalışır (Session.submit); bu ekran her saniye state.json ve log'u yeniden okur.
 import json
 
 import pandas as pd
@@ -87,6 +96,7 @@ def monitor():
             check = "numbers verified" if e["number_check"] == "passed" else f"⚠ numbers {e['number_check']}"
             feed.markdown(f":{color}-badge[report: {e['status']}] `{e['time'][11:]}` **{title(e['step'])} → main agent** "
                           f"({e['seconds']:.0f} s, {check}): {e['text']}")
+            # [DEMO] Rapora eklenen yeni alan (ws.record) burada, "All fields of this report" içinde de görünür.
             with feed.expander("All fields of this report (from the tools)", key=f"facts-{number}-{show_tools}"):
                 st.json(e["facts"], expanded=2)
         elif e["kind"] == "refused":

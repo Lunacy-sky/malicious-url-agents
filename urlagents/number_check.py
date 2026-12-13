@@ -1,4 +1,11 @@
 """Checks a report: do its numbers come from the tools, and are all required fields in it?"""
+# [TR] BU DOSYA NEDİR? [PDF 2.6] "The numbers in the reports must come from the tools, not from the LLM."
+#   Bunu yalnızca prompt'ta söylemek yetmez (küçük LLM'ler sayı uydurabilir), program da denetler:
+#   unverified_numbers : rapordaki her sayı araç sonuçlarında (yuvarlanmış veya % olarak) var mı?
+#                        10'a kadar tam sayılar atlanır ("5 folds", "agent 4", liste numaraları).
+#   missing_fields     : must_report alanlarından raporda yazılmayan var mı? Varsa program ekler.
+# [TR] Zayıf yan (hoca sorarsa): program SAYILARI denetler, YORUMLARI denetlemez. Kesin sonuçlar için
+#   Results & Analysis ekranına bakılır; oradaki her şey doğrudan araçlardan gelir.
 import re
 
 NUMBER = re.compile(r"(?<![\w.])-?\d+(?:[.,]\d+)*(?:e-?\d+)?%?", re.IGNORECASE)

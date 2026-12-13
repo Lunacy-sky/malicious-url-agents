@@ -2,6 +2,12 @@
 
 A fresh process per algorithm gives a clean peak-memory reading for each of them.
 """
+# [TR] Ajan 5'in yardımcısı. execution.py her algoritma için bu dosyayı AYRI bir süreçte çalıştırır.
+# [PDF 2.4] "Record execution time, resource usage" + [PDF 4] "Memory usage and scalability":
+#   train_seconds  : model.fit süresi          predict_seconds : test kümesinde tahmin süresi
+#   peak_memory_mb : eğitim sırasında sürecin belleğindeki en yüksek ARTIŞ (2 ms'de bir ölçülür)
+#   model_size_mb  : kaydedilen modelin diskteki boyutu
+# [TR] Sonuçlar stdout'a tek satır JSON olarak yazılır; execution.py bu satırı okur.
 import json
 import sys
 import threading

@@ -6,6 +6,8 @@ from plotly.subplots import make_subplots
 
 from .config import ALGORITHMS, LABELS
 
+# [TR] Tüm grafikler (Plotly). Results & Analysis ekranı ve rapor için PNG üreten make_plots.py aynı fonksiyonları kullanır.
+# [TR] Yeni bir algoritma eklenirse adı NAMES'e, rengi COLORS'a yazılmalı.
 NAMES = {"naive_bayes": "Naive Bayes", "decision_tree": "Decision tree", "random_forest": "Random forest"}
 # Fixed colours per algorithm, distinguishable for colour-blind readers
 COLORS = {"naive_bayes": "#257de0", "decision_tree": "#f47230", "random_forest": "#00b894"}

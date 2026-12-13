@@ -7,8 +7,21 @@ from smolagents import tool
 
 from .steps import evaluation, execution, features, filtering, outliers, transformation
 
+# [TR] BU DOSYA NEDİR? LLM'in "gördüğü" araçlar (tools).
+# [PDF 2.1] "The data operations must be implemented as tools (Python functions) that the agents call."
+#   -> Her araç @tool ile işaretli bir Python fonksiyonudur. Asıl hesap urlagents/steps/ altındadır.
+# [TR] LLM kodu çalıştırmaz; yalnızca "load_csv(sample_percent=10) çağır" der. Çalıştıran programdır:
+#   run(...) = session.py -> Session._run_tool: sıra kontrolü + parametre kontrolü + log + JSON sonuç.
+# [DİKKAT] Fonksiyonların docstring'leri (""" ... """) ve parametre tipleri LLM'e araç tanımı olarak GİDER.
+#   Açıklama eklemek için yalnızca '#' kullanın; docstring'i değiştirmek LLM'in davranışını değiştirir.
+# [DEMO] Bir araca yeni parametre eklemek (nadiren istenir):
+#   1) buradaki fonksiyona parametreyi ve docstring'deki "Args:" satırını ekle,
+#   2) run(...) çağrısına geçir, 3) steps/<ajan>.py fonksiyonuna aynı adlı parametreyi ekle,
+#   4) varsayılanını config.yaml'a yaz (parameter_check.py varsayılanları oradan okur).
+
 
 def build_tools(run) -> dict[str, list]:
+    # [TR] run: her aracın gerçek işi yaptırdığı fonksiyon (Session._run_tool). Sonuç, ajan adı -> araç listesi.
     # ---- Agent 1 ---------------------------------------------------------
     @tool
     def load_csv(sample_percent: float | None = None) -> str:
@@ -70,12 +83,16 @@ def build_tools(run) -> dict[str, list]:
         """
         return run("outlier_detection", outliers.detect_outliers, contamination=contamination, iqr_factor=iqr_factor)
 
+    # [PDF 2.5] "asks for approval before a decision that changes the data permanently (e.g., removing outliers)"
+    # [TR] Bu araç kullanıcı "evet" demeden çalışmaz: steps/outliers.py -> remove_outliers PermissionError atar.
     @tool
     def remove_outliers() -> str:
         """Deletes the marked outliers from the training data. Works only after the user has approved it."""
         return run("outlier_detection", outliers.remove_outliers)
 
     # ---- Agent 5 ---------------------------------------------------------
+    # [TR] Sohbetten gelen parametreler (ör. "max_depth=10") buradan steps/execution.py -> train_models'a geçer.
+    #   Verilmeyen parametre None kalır ve config.yaml'daki varsayılan kullanılır.
     @tool
     def train_models(max_depth: int | None = None, min_samples_leaf: int | None = None,
                      n_estimators: int | None = None, var_smoothing: float | None = None) -> str:
@@ -100,6 +117,7 @@ def build_tools(run) -> dict[str, list]:
         """
         return run("evaluation", evaluation.evaluate_models, cv_folds=cv_folds)
 
+    # [TR] Hangi ajan hangi araçları kullanabilir? Her görev ajanı YALNIZCA kendi araçlarını görür.
     return {"data_transformation": [load_csv, normalize_urls, encode_labels],
             "data_filtering": [remove_invalid, remove_duplicates, split_train_test],
             "feature_extraction": [extract_url_features],

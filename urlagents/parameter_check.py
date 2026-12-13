@@ -1,4 +1,13 @@
 """Checks that parameter values come from the user (or config.yaml) and were not invented by the LLM."""
+# [TR] BU DOSYA NEDİR? Parametre değerlerinin kaynağını denetler. İki katman:
+#   not_from_user     : ana ajan görev metnine kullanıcının yazmadığı/onaylamadığı bir değer koyduysa
+#                       (ve bu varsayılan değilse) görev ajanı BAŞLATILMAZ (session.py -> invented_parameters).
+#   differs_from_task : görev ajanı araca görev metnindekinden farklı bir değer verirse araç ÇALIŞMAZ
+#                       (session.py -> _run_tool).
+# [TR] Neden eklendi? Bir testte Ajan 3 kimse istemeden use_scheme_features=True verdi; Naive Bayes'in F1'i
+#   0,39'dan 0,67'ye çıktı. Sayılar doğruydu ama deney yanlıştı.
+# [TR] Varsayılanlar config.yaml'dan okunur (default_parameters). Yeni bir parametre config.yaml'a
+#   eklenince burası onu otomatik tanır.
 import re
 
 from .number_check import NUMBER, _values

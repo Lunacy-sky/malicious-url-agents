@@ -3,6 +3,11 @@
 logs/<date_time>/events.jsonl     start messages, reports, questions, tool calls
 logs/<date_time>/llm_calls.jsonl  every LLM call: agent, messages sent, answer, duration
 """
+# [PDF 2.2] "Keep a log of all start messages and reports" -> events.jsonl
+#   kind: user (kullanıcı mesajı), question/answer (ana ajan <-> kullanıcı), start (ana ajan -> görev ajanı),
+#         tool (araç çağrısı), report (görev ajanı -> ana ajan), refused (program kuralı), final (son cevap)
+# [PDF 2.6] "Record every LLM call (agent, message sent, answer received, duration)" -> llm_calls.jsonl
+# [PDF 4] "Number of LLM calls and time spent by the main agent and by each task agent" -> summary()
 import json
 import threading
 import time

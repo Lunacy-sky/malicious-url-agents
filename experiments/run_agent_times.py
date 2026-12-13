@@ -4,6 +4,9 @@
 
 All questions of the main agent are answered with yes. Writes experiments/results/agent_times.csv.
 """
+# [PDF 4] "Execution time of each task agent ... for different dataset sizes (10%, 50%, 100%)" ve
+#   "Number of LLM calls and time spent by the main agent and by each task agent" -> agent_times.csv
+# [TR] Gerçek ajanlar ve gerçek LLM ile çalışır (Ollama açık olmalı); tüm onay sorularına "Yes." cevabı verilir.
 import sys
 import time
 from pathlib import Path

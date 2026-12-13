@@ -1,5 +1,19 @@
 """The instructions (prompts) of the main agent and of the six task agents."""
 
+# [TR] BU DOSYA NEDİR? Ana ajana ve 6 görev ajanına verilen talimatlar (prompt'lar).
+# [PDF 2.6] "Each agent sends to the LLM its role and rules, the list of the tools it may use, its task,
+#   and the steps taken so far" -> rol ve kurallar bu dosyadan gelir; araç listesini smolagents ekler (tools.py),
+#   görev metnini ana ajan yazar, önceki adımları smolagents'ın hafızası (memory) ekler.
+# [PDF 6] Raporda "the instructions (prompts) given to the main agent and to each task agent" istenir:
+#   TASK_AGENT_PROMPT + TASK_AGENTS ve MAIN_AGENT_PROMPT buradan kopyalanabilir.
+# [DİKKAT] Üç tırnaklı metinlerin İÇİNE yazılan her şey LLM'e gider. Açıklamaları yalnızca '#' satırlarına yazın.
+#
+# [DEMO] "Bir ajanın raporuna alan ekle" isteği iki adımdır:
+#   1) urlagents/steps/<ajan>.py içinde ws.record(...) sözlüğüne alanı ekle (değer araç tarafından hesaplanır)
+#   2) Aşağıda o ajanın "must_report" listesine alanın ADINI ekle
+#   Sonra uygulamayı yeniden başlat (.py değişti). LLM alanı yazmayı unutursa program raporun sonuna
+#   "[Added by the program from the tool results: ...]" diye kendisi ekler (session.py -> TaskAgent.__call__).
+#
 # One entry per task agent:
 #   role     - what the agent does (also shown to the main agent)
 #   sequence - tools that must all run, in this order
@@ -8,12 +22,14 @@
 #              the program adds the ones it forgot. To extend a report: add the field to ws.record(...)
 #              in urlagents/steps/<step>.py and its name here.
 TASK_AGENTS = {
+    # Ajan 1 - Data Transformation  (araçlar: steps/transformation.py)
     "data_transformation": {
         "role": "Loads the raw CSV file and turns it into a clean, uniform table. Parameter: sample_percent.",
         "sequence": ["load_csv", "normalize_urls", "encode_labels"],
         "how": "Call load_csv, then normalize_urls, then encode_labels. "
                "Report the records and columns before and after, and the rows dropped.",
         "must_report": ["records_in_file", "records_loaded", "columns_before", "records_after", "columns_after"]},
+    # Ajan 2 - Data Filtering  (araçlar: steps/filtering.py)
     "data_filtering": {
         "role": "Removes invalid and duplicate URLs and sets the test (hold-out) part aside. Parameter: test_size.",
         "sequence": ["remove_invalid", "remove_duplicates", "split_train_test"],
@@ -21,12 +37,17 @@ TASK_AGENTS = {
                "Report how many records each tool removed and the sizes of the train and test part.",
         "must_report": ["invalid_removed", "conflicting_label_rows_removed", "duplicates_removed",
                         "train_records", "test_records"]},
+    # Ajan 3 - Feature Extraction  (araç: steps/features.py)
     "feature_extraction": {
         "role": "Turns every URL into a vector of numeric features. Parameter: use_scheme_features"
                 " (an experiment; only if the user asks for it).",
         "sequence": ["extract_url_features"],
         "how": "Call extract_url_features once. Report the number and type of the features and what they measure.",
         "must_report": ["feature_count", "feature_type"]},
+    # Ajan 4 - Outlier Detection  (araçlar: steps/outliers.py). İki kez başlar: önce işaretler (detect),
+    # kullanıcı onay verirse ikinci başlatmada siler (remove). Hangi aracın sırası geldiğine
+    # session.py -> TaskAgent.sequence karar verir.
+    # [DEMO] Örnek alan: "must_report": ["longest_url", "outliers_found", "outliers_removed"]
     "outlier_detection": {
         "role": "Detects outliers in the training data; deletes them only when told that the user approved. "
                 "Parameters: contamination, iqr_factor.",
@@ -35,6 +56,7 @@ TASK_AGENTS = {
                "If the task says that the user approved the removal, call only remove_outliers. "
                "Report the method, the number of outliers and the numbers per class.",
         "must_report": ["outliers_found", "outliers_removed"]},      # each applies to one of the two tools
+    # Ajan 5 - Algorithm Execution  (araç: steps/execution.py -> her algoritma train_worker.py ile ayrı süreçte)
     "algorithm_execution": {
         "role": "Trains Naive Bayes, decision tree and random forest on the prepared data. "
                 "Parameters: max_depth, min_samples_leaf, n_estimators, var_smoothing.",
@@ -43,6 +65,7 @@ TASK_AGENTS = {
                "Report the parameters, training time, prediction time and memory of each algorithm.",
         "must_report": ["var_smoothing", "max_depth", "min_samples_leaf", "n_estimators",
                         "train_seconds", "predict_seconds", "peak_memory_mb"]},
+    # Ajan 6 - Evaluation  (araç: steps/evaluation.py)
     "evaluation": {
         "role": "Evaluates the three trained algorithms on the test data. Parameter: cv_folds.",
         "sequence": ["evaluate_models"],
@@ -51,6 +74,11 @@ TASK_AGENTS = {
         "must_report": ["accuracy", "macro_precision", "macro_recall", "macro_f1"]},
 }
 
+# [TR] Her görev ajanının sistem prompt'u (rol + kurallar). {name}, {role}, {how}, {must_report} alanları
+#   yukarıdaki TASK_AGENTS sözlüğünden doldurulur (session.py -> TaskAgent.__init__).
+# [PDF 2.3] "never starts another task agent itself" -> görev ajanının araç listesinde başka ajan yoktur.
+# [PDF 2.6] "The numbers in the reports must come from the tools" -> Kural 3. Program ayrıca kodla da denetler
+#   (number_check.py). "Kararı LLM verir, hesabı araçlar yapar, kuralları program uygular."
 TASK_AGENT_PROMPT = """You are the {name} agent in a data science workflow on malicious URLs.
 Your manager, the main agent, gives you one task. You do only this task and report back.
 
@@ -65,6 +93,12 @@ Rules:
 5. Finish with final_answer: a report of 2 to 5 short English sentences with the important numbers.
    It has to state the values of these fields, if a tool returned them: {must_report}."""
 
+# [TR] Ana ajanın (orchestrator) sistem prompt'u. {agents} = açık olan görev ajanlarının listesi,
+#   {switched_off} = config.yaml'da kapatılanlar, {defaults} = config.yaml'daki varsayılan parametreler.
+# [PDF 2.2] tek tek başlat, raporu kontrol et, başarısızsa bir kez tekrar -> "Full workflow" 2. ve 3. madde.
+# [PDF 2.5] plan sunup onay alma (1. madde), aykırı değer silmeden önce onay (4. madde),
+#   takip istekleri (B: FOLLOW-UP, ör. "only the last two agents").
+# [TR] Bu kuralların hepsi ayrıca session.py'de KODLA zorlanır; LLM unutursa program reddeder (why_not_start).
 MAIN_AGENT_PROMPT = """You are the main agent (orchestrator) of a data science workflow that classifies URLs as
 benign, defacement, malware or phishing. Only you talk to the user. You start task agents and read their reports.
 
@@ -107,6 +141,9 @@ Rules:
 - Never invent or add up numbers. Use only numbers from reports and from WORKFLOW STATE.
 - Write to the user (ask_user, final_answer) in the language of the user's request."""
 
+# [TR] Kullanıcı her mesaj yazdığında ana ajana giden "görev" metni (session.py -> Session.handle).
+#   {state}: önceki çalıştırmanın durumu ve sayıları (yalnızca özet, veri seti DEĞİL -> PDF 2.6),
+#   {conversation}: son 6 mesaj, {request}: kullanıcının yeni isteği.
 MAIN_AGENT_TASK = """WORKFLOW STATE
 {state}
 

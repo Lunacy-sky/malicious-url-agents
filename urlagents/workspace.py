@@ -11,6 +11,13 @@ import pandas as pd
 
 from .config import ROOT
 
+# [TR] BU DOSYA NEDİR? PDF Şekil 1'deki "SHARED WORKSPACE": ajanlar veriyi mesajla DEĞİL, bu klasördeki
+#   dosyalarla paylaşır ("data never travels inside agent messages"). Dosya adları ajan numarasıyla başlar:
+#     1_loaded / 1_normalized / 1_transformed  (Ajan 1)    2_valid / 2_unique / 2_train / 2_test  (Ajan 2)
+#     3_train / 3_test (Ajan 3)    4_flagged / 4_train (Ajan 4)    5_pred_*, 5_execution.json, models/ (Ajan 5)
+#     6_evaluation.json (Ajan 6)   state.json: her adımın durumu (pending/running/done/failed/stale) ve sonuçları
+# [TR] "stale" = güncel değil: önceki bir adım yeniden çalıştıysa sonraki adımların sonuçları eskimiştir.
+
 # The order of the workflow. The position in this list is the number of the agent.
 STEPS = ["data_transformation", "data_filtering", "feature_extraction",
          "outlier_detection", "algorithm_execution", "evaluation"]
@@ -66,6 +73,8 @@ class Workspace:
         with self._lock:
             self.save_json(self.state, "state.json")
 
+    # [TR] Her aracın sonucu (facts) buradan geçer: state.json'a yazılır ve LLM'e dönecek sözlük budur.
+    # [DEMO] "Rapora alan ekle" isteğinde steps/<ajan>.py içindeki ws.record(...) sözlüğüne anahtar eklenir.
     def record(self, step: str, tool: str, facts: dict) -> dict:
         """Store the result of a tool. Everything computed later in the workflow is now out of date."""
         with self._lock:
@@ -95,6 +104,7 @@ class Workspace:
     def facts(self, step: str) -> dict:
         return self.state["facts"][step]
 
+    # [DEMO] Ajan 4 kapatılınca sistemin bozulmamasının nedeni: Ajan 5 eğitim dosyasını buradan seçer.
     def train_file(self) -> str:
         """Training table for the algorithms: agent 4's output, or agent 3's when agent 4 is off."""
         return "4_train.parquet" if self.state["status"]["outlier_detection"] == "done" else "3_train.parquet"
