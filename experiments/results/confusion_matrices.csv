@@ -1,0 +1,13 @@
+algorithm,true_class,benign,defacement,malware,phishing
+naive_bayes,benign,8182,69299,857,5577
+naive_bayes,defacement,251,18689,1,121
+naive_bayes,malware,109,1954,2468,187
+naive_bayes,phishing,1102,11986,71,4583
+decision_tree,benign,63517,6277,1165,12956
+decision_tree,defacement,1020,16415,133,1494
+decision_tree,malware,156,59,4169,334
+decision_tree,phishing,2358,1055,300,14029
+random_forest,benign,67934,5528,169,10284
+random_forest,defacement,897,16945,24,1196
+random_forest,malware,183,62,4169,304
+random_forest,phishing,2341,962,90,14349

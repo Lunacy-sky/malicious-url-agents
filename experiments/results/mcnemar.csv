@@ -1,0 +1,4 @@
+pair,only_first_correct,only_second_correct,statistic,p_value,significant
+naive_bayes vs decision_tree,3864,68072,57308.42,0.0,True
+naive_bayes vs random_forest,2451,71926,64894.21,0.0,True
+decision_tree vs random_forest,3809,9076,2152.17,0.0,True

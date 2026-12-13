@@ -1,0 +1,4 @@
+algorithm,mean,std
+naive_bayes,0.3568,0.0077
+decision_tree,0.6675,0.0065
+random_forest,0.773,0.0019

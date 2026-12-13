@@ -1,0 +1,44 @@
+"""Agent 2 - Data Filtering: remove unusable records, then set the test part aside."""
+from sklearn.model_selection import train_test_split
+
+STEP = "data_filtering"
+# host name or IPv4 address, at least one dot, optional user part and port
+VALID_HOST = r"^(?:[^/?#@\s]*@)?[a-z0-9_\-]+(?:\.[a-z0-9_\-]+)+\.?(?::\d+)?(?:[/?#]|$)"
+
+
+def remove_invalid(ws, cfg) -> dict:
+    """Drop URLs whose host cannot be a real host name or IP address."""
+    df = ws.load("1_transformed.parquet")
+    valid = df["url"].str.contains(VALID_HOST, regex=True)
+    ws.save(df[valid], "2_valid.parquet")
+    return ws.record(STEP, "remove_invalid", {
+        "records_before": len(df), "invalid_removed": int((~valid).sum()), "records_after": int(valid.sum())})
+
+
+def remove_duplicates(ws, cfg) -> dict:
+    """Drop repeated URLs, and every URL that appears with two different labels."""
+    df = ws.load("2_valid.parquet")
+    conflicting = df.groupby("url")["y"].transform("nunique") > 1
+    consistent = df[~conflicting]
+    unique = consistent.drop_duplicates("url")
+    ws.save(unique, "2_unique.parquet")
+    return ws.record(STEP, "remove_duplicates", {
+        "records_before": len(df), "conflicting_label_rows_removed": int(conflicting.sum()),
+        "duplicates_removed": len(consistent) - len(unique), "records_after": len(unique)})
+
+
+def split_train_test(ws, cfg, test_size=None) -> dict:
+    """Stratified hold-out split with a fixed seed. The test part is never used for training."""
+    test_size = float(test_size or cfg["data"]["test_size"])
+    if not 0 < test_size < 1:
+        raise ValueError("test_size must be between 0 and 1, e.g. 0.2")
+    df = ws.load("2_unique.parquet")
+    train, test = train_test_split(df, test_size=test_size, stratify=df["y"],
+                                   random_state=cfg["data"]["random_seed"])
+    ws.save(train, "2_train.parquet")
+    ws.save(test, "2_test.parquet")
+    return ws.record(STEP, "split_train_test", {
+        "test_size": test_size, "train_records": len(train), "test_records": len(test),
+        "train_per_class": train["label"].value_counts().to_dict(),
+        "test_per_class": test["label"].value_counts().to_dict(),
+        "output_files": ["2_train.parquet", "2_test.parquet"]})

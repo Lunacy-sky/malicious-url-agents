@@ -1,0 +1,66 @@
+# ---------------------------------------------------------------------------
+# Every setting of the application lives here.
+# Change a value, save, and start the workflow again.
+# ---------------------------------------------------------------------------
+
+llm:
+  # Any OpenAI-compatible server works. The API key (if needed) goes into .env as LLM_API_KEY.
+  provider: ollama                         # ollama | openai_compatible
+  model: qwen3-agents                      # created from qwen3:8b by scripts/setup_ollama.py
+  api_base: http://localhost:11434/v1
+  temperature: 0.0
+  max_tokens: 900
+  timeout_seconds: 600
+  extra_body: {reasoning_effort: none}     # switches off the long "thinking" output of Qwen3
+  # Example for a hosted model:
+  # provider: openai_compatible
+  # model: gemini-2.5-flash
+  # api_base: https://generativelanguage.googleapis.com/v1beta/openai/
+  # extra_body: {}
+
+# Switch a task agent off by writing false. Agents 3, 5 and 6 depend on the earlier
+# outputs; agent 4 (outlier detection) can be switched off without any other change.
+agents:
+  data_transformation: true
+  data_filtering: true
+  feature_extraction: true
+  outlier_detection: true
+  algorithm_execution: true
+  evaluation: true
+
+agent_limits:
+  main_agent_max_steps: 24
+  task_agent_max_steps: 8
+  max_attempts_per_task: 2                 # first try + one retry, then stop
+
+data:
+  raw_file: data/raw/malicious_phish.csv
+  workspace: workspace                     # shared folder in which the agents exchange files
+  sample_percent: 100                      # 10, 50, 100 ...
+  test_size: 0.20
+  random_seed: 42
+
+features:
+  # In the raw file 'http://' is present on 100% of the defacement but only 8% of the benign
+  # URLs. That is a trace of how the file was collected, not a property of the pages, so the
+  # scheme is left out of the model by default. Set to true to see how much it inflates the scores.
+  use_scheme_features: false
+
+outliers:
+  contamination: 0.01                      # share of records Isolation Forest marks
+  iqr_factor: 3.0                          # URL length above Q3 + factor * IQR
+
+algorithms:
+  naive_bayes:
+    var_smoothing: 1.0e-9
+  decision_tree:
+    max_depth: 20
+    min_samples_leaf: 5
+  random_forest:
+    n_estimators: 100
+    max_depth: 20
+
+evaluation:
+  cv_folds: 5
+  cv_max_records: 50000                    # cross-validation runs on a stratified part of this size
+  alpha: 0.05                              # significance level of the McNemar test

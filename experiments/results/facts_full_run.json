@@ -1,0 +1,261 @@
+{
+  "data_transformation": {
+    "load_csv": {
+      "file": "data/raw/malicious_phish.csv",
+      "records_in_file": 651191,
+      "sample_percent": 100.0,
+      "records_loaded": 651191,
+      "columns_before": 2
+    },
+    "normalize_urls": {
+      "records": 651191,
+      "urls_with_scheme_removed": 187997,
+      "percent_with_scheme_per_class": {
+        "benign": 8.3,
+        "defacement": 100.0,
+        "malware": 96.3,
+        "phishing": 26.4
+      }
+    },
+    "encode_labels": {
+      "records_before": 651191,
+      "records_after": 651191,
+      "rows_dropped": 0,
+      "columns_after": 4,
+      "class_counts": {
+        "benign": 428103,
+        "defacement": 96457,
+        "phishing": 94111,
+        "malware": 32520
+      },
+      "output_file": "1_transformed.parquet"
+    }
+  },
+  "data_filtering": {
+    "remove_invalid": {
+      "records_before": 651191,
+      "invalid_removed": 3997,
+      "records_after": 647194
+    },
+    "remove_duplicates": {
+      "records_before": 647194,
+      "conflicting_label_rows_removed": 8230,
+      "duplicates_removed": 11780,
+      "records_after": 627184
+    },
+    "split_train_test": {
+      "test_size": 0.2,
+      "train_records": 501747,
+      "test_records": 125437,
+      "train_per_class": {
+        "benign": 335662,
+        "defacement": 76246,
+        "phishing": 70969,
+        "malware": 18870
+      },
+      "test_per_class": {
+        "benign": 83915,
+        "defacement": 19062,
+        "phishing": 17742,
+        "malware": 4718
+      },
+      "output_files": [
+        "2_train.parquet",
+        "2_test.parquet"
+      ]
+    }
+  },
+  "feature_extraction": {
+    "extract_url_features": {
+      "feature_count": 20,
+      "feature_type": "numeric",
+      "features": [
+        "url_length",
+        "host_length",
+        "path_length",
+        "query_length",
+        "n_digits",
+        "n_letters",
+        "n_dots",
+        "n_hyphens",
+        "n_at",
+        "n_question",
+        "n_equals",
+        "n_slashes",
+        "n_percent",
+        "n_ampersands",
+        "n_underscores",
+        "host_is_ip",
+        "is_shortener",
+        "n_suspicious_words",
+        "n_subdomains",
+        "entropy"
+      ],
+      "scheme_features_used": false,
+      "train_records": 501747,
+      "test_records": 125437,
+      "train_mean_per_class": {
+        "benign": {
+          "url_length": 55.41,
+          "n_digits": 5.36,
+          "n_subdomains": 0.38,
+          "entropy": 4.19
+        },
+        "defacement": {
+          "url_length": 76.45,
+          "n_digits": 4.58,
+          "n_subdomains": 0.18,
+          "entropy": 4.36
+        },
+        "malware": {
+          "url_length": 39.54,
+          "n_digits": 11.11,
+          "n_subdomains": 0.24,
+          "entropy": 4.04
+        },
+        "phishing": {
+          "url_length": 41.12,
+          "n_digits": 3.47,
+          "n_subdomains": 0.59,
+          "entropy": 3.95
+        }
+      },
+      "output_files": [
+        "3_train.parquet",
+        "3_test.parquet"
+      ]
+    }
+  },
+  "outlier_detection": {
+    "detect_outliers": {
+      "method": "Isolation Forest on all features, plus IQR rule on URL length",
+      "contamination": 0.01,
+      "iqr_factor": 3.0,
+      "url_length_limit": 198.0,
+      "train_records": 501747,
+      "outliers_found": 7960,
+      "outliers_percent": 1.59,
+      "found_by_isolation_forest": 5018,
+      "found_by_url_length": 6390,
+      "outliers_per_class": {
+        "benign": 4676,
+        "defacement": 1646,
+        "phishing": 1562,
+        "malware": 76
+      },
+      "removed": false
+    },
+    "remove_outliers": {
+      "train_records_before": 501747,
+      "outliers_removed": 7960,
+      "train_records_after": 493787,
+      "output_file": "4_train.parquet"
+    }
+  },
+  "algorithm_execution": {
+    "train_models": {
+      "train_records": 493787,
+      "train_file": "4_train.parquet",
+      "algorithms": {
+        "naive_bayes": {
+          "parameters": {
+            "var_smoothing": 1e-09
+          },
+          "train_seconds": 0.077,
+          "predict_seconds": 0.029,
+          "peak_memory_mb": 51.3,
+          "model_size_mb": 0.0
+        },
+        "decision_tree": {
+          "parameters": {
+            "max_depth": 20,
+            "min_samples_leaf": 5
+          },
+          "train_seconds": 2.415,
+          "predict_seconds": 0.031,
+          "peak_memory_mb": 24.3,
+          "model_size_mb": 0.68
+        },
+        "random_forest": {
+          "parameters": {
+            "n_estimators": 100,
+            "max_depth": 20
+          },
+          "train_seconds": 10.587,
+          "predict_seconds": 0.397,
+          "peak_memory_mb": 751.0,
+          "model_size_mb": 61.27
+        }
+      }
+    }
+  },
+  "evaluation": {
+    "evaluate_models": {
+      "test_records": 125437,
+      "majority_class_accuracy": 0.669,
+      "scores": {
+        "naive_bayes": {
+          "accuracy": 0.2704,
+          "macro_precision": 0.549,
+          "macro_recall": 0.4648,
+          "macro_f1": 0.3543
+        },
+        "decision_tree": {
+          "accuracy": 0.7823,
+          "macro_precision": 0.7117,
+          "macro_recall": 0.8231,
+          "macro_f1": 0.7513
+        },
+        "random_forest": {
+          "accuracy": 0.8243,
+          "macro_precision": 0.7897,
+          "macro_recall": 0.8477,
+          "macro_f1": 0.8087
+        }
+      },
+      "f1_per_class": {
+        "naive_bayes": {
+          "benign": 0.1749,
+          "defacement": 0.3089,
+          "malware": 0.6083,
+          "phishing": 0.3249
+        },
+        "decision_tree": {
+          "benign": 0.8415,
+          "defacement": 0.7658,
+          "malware": 0.7952,
+          "phishing": 0.6027
+        },
+        "random_forest": {
+          "benign": 0.875,
+          "defacement": 0.7963,
+          "malware": 0.9093,
+          "phishing": 0.6541
+        }
+      },
+      "cross_validation_macro_f1": {
+        "records": 50000,
+        "folds": 5,
+        "naive_bayes": {
+          "mean": 0.3568,
+          "std": 0.0077
+        },
+        "decision_tree": {
+          "mean": 0.6675,
+          "std": 0.0065
+        },
+        "random_forest": {
+          "mean": 0.773,
+          "std": 0.0019
+        }
+      },
+      "mcnemar_significant": {
+        "naive_bayes vs decision_tree": true,
+        "naive_bayes vs random_forest": true,
+        "decision_tree vs random_forest": true
+      },
+      "best_by_macro_f1": "random_forest",
+      "output_file": "6_evaluation.json"
+    }
+  }
+}
