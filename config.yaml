@@ -2,14 +2,22 @@
 # Every setting of the application lives here.
 # Change a value, save, and start the workflow again.
 # ---------------------------------------------------------------------------
+# [TR] Uygulamanın TÜM ayarları bu dosyadadır; kodda sabit (hard-coded) parametre yoktur.
+# [DEMO] Hocanın "bir parametreyi değiştir / bir ajanı kapat" isteklerinin çoğu BURADA yapılır.
+#   1) Değeri değiştir  2) Kaydet  3) Arayüzde "New session" düğmesine bas (dosya yeniden okunur)
+#   4) İsteği yeniden yaz. (Uygulamayı kapatıp açmaya gerek yok; .py değişirse yeniden başlat.)
+# [DEMO] Parametreyi dosyaya dokunmadan sohbetten de verebilirsiniz:
+#   "Set max_depth to 10 and run only the last two agents again."  -> yalnızca Ajan 5 ve 6 çalışır.
 
 llm:
+  # [PDF 2.1] "Any language model supported by the library may be used (hosted or local)."
+  # [TR] Biz yerel model kullanıyoruz: Ollama + Qwen3 8B. Veri internete çıkmaz.
   # Any OpenAI-compatible server works. The API key (if needed) goes into .env as LLM_API_KEY.
   provider: ollama                         # ollama | openai_compatible
   model: qwen3-agents                      # created from qwen3:8b by scripts/setup_ollama.py
-  api_base: http://localhost:11434/v1
-  temperature: 0.0
-  max_tokens: 900
+  api_base: http://localhost:11434/v1      # [TR] Ollama'nın OpenAI uyumlu adresi (bu bilgisayar)
+  temperature: 0.0                         # [TR] 0 = her seferinde aynı cevaba en yakın (tekrarlanabilir demo)
+  max_tokens: 900                          # [TR] LLM'in tek cevapta üretebileceği en fazla token
   timeout_seconds: 600
   extra_body: {reasoning_effort: none}     # switches off the long "thinking" output of Qwen3
   # Example for a hosted model:
@@ -20,47 +28,61 @@ llm:
 
 # Switch a task agent off by writing false. Agents 3, 5 and 6 depend on the earlier
 # outputs; agent 4 (outlier detection) can be switched off without any other change.
+# [DEMO] "Bir ajanı kapat" isteği: ilgili satırı false yap -> kaydet -> New session -> analizi çalıştır.
+#   outlier_detection: false -> sorunsuz çalışır; Ajan 5, Ajan 3'ün çıktısını (3_train.parquet) kullanır.
+#     Etkisi: Naive Bayes'in F1'i biraz düşer (aykırı değerler ortalama/varyansı bozar), ağaçlar neredeyse aynı kalır.
+#   evaluation: false -> modeller eğitilir ama kalite ölçülmez; ana ajan "en iyi algoritma" diyemez.
+#   1, 2, 3 veya 5 kapatılırsa sonraki ajan girdisini bulamaz; 2 denemeden sonra iş durur (beklenen davranış).
+#   Kapatma kodu: urlagents/session.py -> Session.enabled() ve _build_agents()
 agents:
-  data_transformation: true
-  data_filtering: true
-  feature_extraction: true
-  outlier_detection: true
-  algorithm_execution: true
-  evaluation: true
+  data_transformation: true      # Ajan 1
+  data_filtering: true           # Ajan 2
+  feature_extraction: true       # Ajan 3
+  outlier_detection: true        # Ajan 4
+  algorithm_execution: true      # Ajan 5
+  evaluation: true               # Ajan 6
 
 agent_limits:
-  main_agent_max_steps: 24
-  task_agent_max_steps: 8
+  main_agent_max_steps: 24                 # [TR] ana ajanın bir istekte en fazla LLM adımı
+  task_agent_max_steps: 8                  # [TR] bir görev ajanının en fazla LLM adımı
   max_attempts_per_task: 2                 # first try + one retry, then stop
+                                           # [PDF 2.2] "repeat the task if it failed" -> session.py: why_not_start
 
 data:
-  raw_file: data/raw/malicious_phish.csv
+  raw_file: data/raw/malicious_phish.csv   # [TR] Kaggle: sid321axn/malicious-urls-dataset (651.191 URL)
   workspace: workspace                     # shared folder in which the agents exchange files
-  sample_percent: 100                      # 10, 50, 100 ...
-  test_size: 0.20
-  random_seed: 42
+  sample_percent: 100                      # 10, 50, 100 ...   [TR] Ajan 1 (load_csv) bu yüzdeyi alır
+  test_size: 0.20                          # [TR] Ajan 2: hold-out test payı (%20)
+  random_seed: 42                          # [TR] örneklem, bölme ve modellerde aynı tohum -> aynı sonuç
 
 features:
   # In the raw file 'http://' is present on 100% of the defacement but only 8% of the benign
   # URLs. That is a trace of how the file was collected, not a property of the pages, so the
   # scheme is left out of the model by default. Set to true to see how much it inflates the scores.
+  # [TR] true yapılırsa skorlar yapay olarak yükselir (data leakage). Ajan 3-6 yeniden çalışmalı.
   use_scheme_features: false
 
 outliers:
-  contamination: 0.01                      # share of records Isolation Forest marks
-  iqr_factor: 3.0                          # URL length above Q3 + factor * IQR
+  # [TR] Ajan 4'ün parametreleri. Değişince Ajan 4, 5, 6 yeniden çalışmalı.
+  contamination: 0.01                      # share of records Isolation Forest marks  [TR] büyürse daha çok aykırı
+  iqr_factor: 3.0                          # URL length above Q3 + factor * IQR       [TR] küçülürse daha çok aykırı
 
 algorithms:
-  naive_bayes:
-    var_smoothing: 1.0e-9
-  decision_tree:
-    max_depth: 20
-    min_samples_leaf: 5
-  random_forest:
-    n_estimators: 100
+  # [TR] Ajan 5'in parametreleri. Buradaki her satır scikit-learn sınıfına AYNEN aktarılır
+  #   (steps/execution.py -> make_classifier: GaussianNB(**params) ...). Bu yüzden yeni bir satır
+  #   eklerken scikit-learn'deki gerçek parametre adını yazın, ör. decision_tree altına "criterion: entropy".
+  # [TR] Sohbetten verilen max_depth hem karar ağacını hem ormanı değiştirir; burada ikisi ayrı satırdır.
+  naive_bayes:                             # Algoritma 1 - Baseline
+    var_smoothing: 1.0e-9                  # [TR] varyanslara eklenen küçük pay (sıfıra bölmeyi önler)
+  decision_tree:                           # Algoritma 2 - Alternative (CART)
+    max_depth: 20                          # [TR] küçülünce ağaç basitleşir -> F1 düşer (underfitting)
+    min_samples_leaf: 5                    # [TR] büyüyünce ağaç daha genel olur
+  random_forest:                           # Algoritma 3 - Advanced (ensemble)
+    n_estimators: 100                      # [TR] ağaç sayısı: süre ve bellek artar, F1 ~10 ağaçtan sonra az değişir
     max_depth: 20
 
 evaluation:
-  cv_folds: 5
+  # [TR] Ajan 6'nın parametreleri. Değişince yalnızca Ajan 6 yeniden çalışmalı.
+  cv_folds: 5                              # [TR] çapraz doğrulama kat sayısı (test skorlarını değiştirmez)
   cv_max_records: 50000                    # cross-validation runs on a stratified part of this size
   alpha: 0.05                              # significance level of the McNemar test

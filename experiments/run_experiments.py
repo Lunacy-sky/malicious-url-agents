@@ -5,6 +5,17 @@
 
 Writes one CSV per experiment to experiments/results. Make the charts with make_plots.py.
 """
+# [PDF 4] Performans analizi -> bu betikteki karşılığı (sonuçlar experiments/results/*.csv):
+#   "Execution time of each task agent and of each algorithm for different dataset sizes" -> dataset_size, step_times
+#   "Quality measures of each algorithm"                         -> dataset_size, confusion_matrices, cross_validation
+#   "Effect of the main parameter of the family"                 -> max_depth, n_estimators
+#   "Effect of the outlier detection step: with and without it"  -> outlier_removal
+#   "Memory usage and scalability characteristics"               -> dataset_size (peak_memory_mb, model_size_mb)
+#   "Statistical significance testing"                           -> mcnemar, cross_validation
+#   (ek) http/https özelliklerinin etkisi (data leakage deneyi)    -> scheme_features
+#   "Number of LLM calls and time spent by each agent"            -> AYRI betik: run_agent_times.py (gerçek LLM ile)
+# [TR] Bu betik LLM KULLANMAZ: ajanların çağırdığı araç fonksiyonlarının aynısını doğrudan çalıştırır
+#   (scripts/run_pipeline.py). Böylece deneyler hızlı ve tekrarlanabilir olur.
 import argparse
 import sys
 from pathlib import Path

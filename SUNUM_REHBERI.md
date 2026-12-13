@@ -77,6 +77,25 @@ LLM hata yapabilir. Bu kurallar prompt'ta da yazar, ama asıl güvence koddadır
 
 ## 5. Dosyalar
 
+### Hangi dosyaya ne kadar hakim olmalı?
+
+Hoca demoda üç tür değişiklik ister (PDF bölüm 7): **parametre değiştir**, **bir ajanın raporuna alan ekle**, **bir ajanı kapat**. Ardından etkisini açıklamanızı bekler. Öncelik sırası buna göre:
+
+| Öncelik | Dosyalar | Neden |
+| --- | --- | --- |
+| 1: ezbere bilin | `config.yaml`, `urlagents/prompts.py`, `urlagents/steps/*.py` (her ajanın `ws.record(...)` satırı) | Üç değişiklik türünün hepsi bu dosyalarda yapılır |
+| 2: akışını anlatabilin | `urlagents/session.py`, `urlagents/tools.py` | Ana ajan, görev ajanları, kurallar ve araçlar. "Nasıl çalışıyor?" sorusunun cevabı |
+| 3: ne yaptığını bilin | `llm.py`, `workspace.py`, `number_check.py`, `parameter_check.py`, `runlog.py`, `gui/*.py` | LLM iletişimi ve log (PDF 2.6), ortak klasör, denetimler, üç ekran (PDF 2.7) |
+| 4: varlığını bilin | `experiments/`, `scripts/`, `charts.py`, `tests/` | Performans analizi (PDF 4), yardımcı betikler |
+
+Kodun içindeki yorumlar şu etiketlerle başlar. Editörde arayarak ilgili yerleri hemen bulabilirsiniz:
+
+- `[DEMO]`: hocanın isteyebileceği bir değişikliğin yapıldığı yer
+- `[PDF x.y]`: ödev PDF'indeki o maddeyi karşılayan kod
+- `[TR]`: Türkçe açıklama
+
+Yorumlar kodun davranışını değiştirmez. `tools.py` içindeki docstring'ler ve `prompts.py` içindeki üç tırnaklı metinler LLM'e gider. Açıklama eklemek isterseniz bunlara değil, yalnızca `#` satırlarına yazın.
+
 ### Çekirdek: `urlagents/`
 
 | Dosya | Görevi |
@@ -160,12 +179,12 @@ Yeni alan raporda ve raporun altındaki **All fields of this report** bölümün
 
 | Ajan | Dosya ve satır | Eklenebilecek örnek alan |
 | --- | --- | --- |
-| 1 Transformation | `urlagents/steps/transformation.py:26` | `"different_urls": int(df["url"].nunique()),` |
-| 2 Filtering | `urlagents/steps/filtering.py:14` | `"invalid_percent": round(100 * float((~valid).mean()), 2),` |
-| 3 Feature Extraction | `urlagents/steps/features.py:59` | `"longest_test_url": int(features["url_length"].max()),` |
-| 4 Outlier Detection | `urlagents/steps/outliers.py:29` | `"longest_url": int(df["url_length"].max()),` |
-| 5 Algorithm Execution | `urlagents/steps/execution.py:48` | `"total_train_seconds": round(sum(r["train_seconds"] for r in results.values()), 2),` |
-| 6 Evaluation | `urlagents/steps/evaluation.py:77` | `test_records` zaten hesaplanıyor, aşağıdaki nota bak |
+| 1 Transformation | `urlagents/steps/transformation.py:42` | `"different_urls": int(df["url"].nunique()),` |
+| 2 Filtering | `urlagents/steps/filtering.py:24` | `"invalid_percent": round(100 * float((~valid).mean()), 2),` |
+| 3 Feature Extraction | `urlagents/steps/features.py:82` | `"longest_test_url": int(features["url_length"].max()),` |
+| 4 Outlier Detection | `urlagents/steps/outliers.py:48` | `"longest_url": int(df["url_length"].max()),` |
+| 5 Algorithm Execution | `urlagents/steps/execution.py:77` | `"total_train_seconds": round(sum(r["train_seconds"] for r in results.values()), 2),` |
+| 6 Evaluation | `urlagents/steps/evaluation.py:101` | `test_records` zaten hesaplanıyor, aşağıdaki nota bak |
 
 **Önce şuna bak:** İstenen değer `ws.record(...)` içinde zaten varsa yalnızca adını `must_report` listesine yazman yeter. Örneğin `outliers_percent` (Ajan 4), `test_size` (Ajan 2), `test_records` (Ajan 6).
 
@@ -220,7 +239,7 @@ Tam veri, 125.437 test kaydı:
 
 **Neden macro F1, accuracy değil?** Veri dengesiz: test verisinin %67'si benign. Her şeye "benign" diyen bir model %67 accuracy alır. Macro F1 dört sınıfa eşit ağırlık verir.
 
-**Veri dengesizliğini nasıl çözdünüz?** Üç önlem var. (1) Karar ağacı ve rastgele orman `class_weight="balanced"` ile eğitilir (`execution.py:19` ve `:21`): az görülen sınıfın hatası daha ağır sayılır. Eğitim verisinde malware'in ağırlığı 6,65, benign'in 0,37. (2) Veri sınıf oranları korunarak bölünür (stratified); malware eğitimde de testte de %3,8. (3) Başarı macro F1 ve sınıf bazında ölçülür. Veri çoğaltılmaz veya atılmaz. Naive Bayes'te ağırlık yoktur.
+**Veri dengesizliğini nasıl çözdünüz?** Üç önlem var. (1) Karar ağacı ve rastgele orman `class_weight="balanced"` ile eğitilir (`execution.py:42` ve `:45`): az görülen sınıfın hatası daha ağır sayılır. Eğitim verisinde malware'in ağırlığı 6,65, benign'in 0,37. (2) Veri sınıf oranları korunarak bölünür (stratified); malware eğitimde de testte de %3,8. (3) Başarı macro F1 ve sınıf bazında ölçülür. Veri çoğaltılmaz veya atılmaz. Naive Bayes'te ağırlık yoktur.
 
 Ağırlığın etkisi (tüm veri, aykırılar silinmeden, rastgele orman):
 

@@ -3,6 +3,8 @@
 Arguments are optional; they are used as ready-made messages and answers, e.g. for a quick test:
     python run_cli.py "Run the analysis on 10% of the data" "yes" "yes"
 """
+# [TR] Arayüz açılmazsa YEDEK PLAN: aynı konuşma terminalde (aynı Session sınıfı, aynı ajanlar, aynı log).
+#   Satır işaretleri: ">>" başlatma mesajı, "<<" rapor, "tool" araç çağrısı, "!!" program kuralı, "?" soru, "=" son cevap.
 import sys
 import time
 

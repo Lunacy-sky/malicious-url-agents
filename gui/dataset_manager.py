@@ -1,4 +1,10 @@
 """Screen 1 - Dataset Manager: statistics, distributions and exploration of the data."""
+# [PDF 2.7 Ekran 1] "Display dataset statistics: number of records, summary of features or items, and their
+#   distributions. Allow basic filtering and exploration of data samples."
+#   "Raw dataset" sekmesi       : kayıt sayısı, sınıf dağılımı, http önekinin sınıflara göre oranı (data leakage
+#                                 kanıtı), URL uzunluğu dağılımı + filtreleme (sınıf, metin, uzunluk) ve örnekler
+#   "Extracted features" sekmesi: Ajan 3'ün çıktısı (3_train.parquet): özellik dağılımları ve özet istatistik
+# [TR] Burada LLM kullanılmaz; ekran dosyaları doğrudan okur.
 import pandas as pd
 import streamlit as st
 
