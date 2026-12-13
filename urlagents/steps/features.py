@@ -5,13 +5,6 @@
 #   Tüm özellikler yalnızca URL METNİNDEN çıkarılır (sayfa indirilmez) -> hızlı ve hafif (lexical features).
 # [TR] Araç: extract_url_features   Girdi: 2_train/2_test.parquet   Çıktı: 3_train/3_test.parquet
 #
-# [DEMO] "Yeni bir özellik ekle" isteği: build_features içine bir satır, ör.
-#     f["n_colons"] = [u.count(":") for u in url]
-#   Ajan 3-6 yeniden çalışmalı (yeni analiz başlatın). feature_count otomatik olarak 21 olur.
-# [DEMO] "Yeni şüpheli kelime ekle": aşağıdaki SUSPICIOUS_WORDS listesine ekleyin.
-# [DEMO] Rapora alan ekleme (Ajan 3), ör. ws.record sözlüğüne:
-#     "longest_test_url": int(features["url_length"].max()),
-#   (döngüden sonra 'features' test kısmının özellikleridir) + prompts.py -> must_report.
 import math
 from collections import Counter
 

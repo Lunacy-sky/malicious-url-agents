@@ -5,10 +5,6 @@
 # [TR] Girdi: data/raw/malicious_phish.csv   Çıktı: workspace/1_transformed.parquet
 # [TR] Burada LLM YOK: düz pandas kodu. LLM'e yalnızca ws.record(...) ile kaydedilen küçük sözlük gider.
 #
-# [DEMO] Rapora alan ekleme (Ajan 1): ilgili ws.record(...) sözlüğüne yeni anahtar ekle, ör. load_csv'de:
-#     "different_urls": int(df["url"].nunique()),
-#   sonra prompts.py -> TASK_AGENTS["data_transformation"]["must_report"] listesine "different_urls" yaz.
-#   Not: tam sayı için int(...), ondalık için round(float(...), 4) kullanın (pandas türleri JSON'a çevrilemez).
 import pandas as pd
 from sklearn.model_selection import train_test_split
 

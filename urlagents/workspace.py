@@ -74,7 +74,6 @@ class Workspace:
             self.save_json(self.state, "state.json")
 
     # [TR] Her aracın sonucu (facts) buradan geçer: state.json'a yazılır ve LLM'e dönecek sözlük budur.
-    # [DEMO] "Rapora alan ekle" isteğinde steps/<ajan>.py içindeki ws.record(...) sözlüğüne anahtar eklenir.
     def record(self, step: str, tool: str, facts: dict) -> dict:
         """Store the result of a tool. Everything computed later in the workflow is now out of date."""
         with self._lock:
@@ -104,7 +103,7 @@ class Workspace:
     def facts(self, step: str) -> dict:
         return self.state["facts"][step]
 
-    # [DEMO] Ajan 4 kapatılınca sistemin bozulmamasının nedeni: Ajan 5 eğitim dosyasını buradan seçer.
+    # [TR] Ajan 4 kapatılınca sistemin bozulmamasının nedeni: Ajan 5 eğitim dosyasını buradan seçer.
     def train_file(self) -> str:
         """Training table for the algorithms: agent 4's output, or agent 3's when agent 4 is off."""
         return "4_train.parquet" if self.state["status"]["outlier_detection"] == "done" else "3_train.parquet"

@@ -14,10 +14,6 @@ from .steps import evaluation, execution, features, filtering, outliers, transfo
 #   run(...) = session.py -> Session._run_tool: sıra kontrolü + parametre kontrolü + log + JSON sonuç.
 # [DİKKAT] Fonksiyonların docstring'leri (""" ... """) ve parametre tipleri LLM'e araç tanımı olarak GİDER.
 #   Açıklama eklemek için yalnızca '#' kullanın; docstring'i değiştirmek LLM'in davranışını değiştirir.
-# [DEMO] Bir araca yeni parametre eklemek (nadiren istenir):
-#   1) buradaki fonksiyona parametreyi ve docstring'deki "Args:" satırını ekle,
-#   2) run(...) çağrısına geçir, 3) steps/<ajan>.py fonksiyonuna aynı adlı parametreyi ekle,
-#   4) varsayılanını config.yaml'a yaz (parameter_check.py varsayılanları oradan okur).
 
 
 def build_tools(run) -> dict[str, list]:

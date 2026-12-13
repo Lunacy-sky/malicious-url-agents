@@ -12,12 +12,6 @@
 # [TR] Girdi: 4_train.parquet (Ajan 4 kapalıysa 3_train.parquet) + 3_test.parquet
 #   Çıktı: models/*.joblib, 5_pred_<algoritma>.parquet, 5_execution.json
 #
-# [DEMO] Parametre değiştirme: sohbetten "Set max_depth to 10 and run only the last two agents again." ->
-#   tools.py -> train_models(max_depth=10) -> aşağıdaki train_models. Dosyadan: config.yaml -> algorithms.
-# [DEMO] Rapora alan ekleme (Ajan 5), ör. ws.record sözlüğüne:
-#     "total_train_seconds": round(sum(r["train_seconds"] for r in results.values()), 2),
-#   + prompts.py -> TASK_AGENTS["algorithm_execution"]["must_report"] listesine "total_train_seconds".
-# [DEMO] Başka bir algoritma: make_classifier'a bir dal + config.py -> ALGORITHMS + config.yaml + charts.py (ad, renk).
 import json
 import os
 import subprocess

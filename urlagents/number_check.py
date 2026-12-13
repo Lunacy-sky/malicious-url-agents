@@ -4,7 +4,7 @@
 #   unverified_numbers : rapordaki her sayı araç sonuçlarında (yuvarlanmış veya % olarak) var mı?
 #                        10'a kadar tam sayılar atlanır ("5 folds", "agent 4", liste numaraları).
 #   missing_fields     : must_report alanlarından raporda yazılmayan var mı? Varsa program ekler.
-# [TR] Zayıf yan (hoca sorarsa): program SAYILARI denetler, YORUMLARI denetlemez. Kesin sonuçlar için
+# [TR] Sınır: program SAYILARI denetler, YORUMLARI denetlemez. Kesin sonuçlar için
 #   Results & Analysis ekranına bakılır; oradaki her şey doğrudan araçlardan gelir.
 import re
 

@@ -4,10 +4,6 @@
 # [TR] Araçlar: remove_invalid -> remove_duplicates -> split_train_test
 # [TR] Girdi: 1_transformed.parquet   Çıktı: 2_train.parquet, 2_test.parquet
 #
-# [DEMO] Rapora alan ekleme (Ajan 2), ör. remove_invalid'de:
-#     "invalid_percent": round(100 * float((~valid).mean()), 2),
-#   sonra prompts.py -> TASK_AGENTS["data_filtering"]["must_report"] listesine "invalid_percent" yaz.
-#   test_size zaten kaydediliyor: istenirse yalnızca adını must_report'a eklemek yeter.
 from sklearn.model_selection import train_test_split
 
 STEP = "data_filtering"

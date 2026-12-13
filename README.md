@@ -3,7 +3,18 @@
 BLM3120 term project, Fall 2026. A main agent manages six task agents that prepare a dataset of
 651,191 URLs, train Naive Bayes, a decision tree and a random forest, and compare them.
 
-## Setup (Windows, Python 3.13)
+## Quick start
+
+Requirements: [Python 3.13](https://www.python.org/downloads/) and [Ollama](https://ollama.com).
+
+- **Windows:** double-click `run.bat`
+- **macOS / Linux:** `bash run.sh`
+
+The first start creates `.venv`, installs the packages and downloads the model Qwen3 8B (about 5 GB), so it
+takes a while. Later starts open the application directly at http://localhost:8501.
+The dataset belongs in `data/raw/malicious_phish.csv`; if it is missing, download it as described below.
+
+## Manual setup (Windows, Python 3.13)
 
 ```powershell
 py -3.13 -m venv .venv
@@ -26,7 +37,6 @@ named `.env`: `LLM_API_KEY=...`
 | Application | `.venv\Scripts\python -m streamlit run app.py` |
 | The same conversation in the terminal | `.venv\Scripts\python run_cli.py` |
 | The tools without agents or LLM | `.venv\Scripts\python scripts\run_pipeline.py --percent 10` |
-| Tests (no LLM needed) | `.venv\Scripts\python -m pytest -q` |
 | Performance experiments | `.venv\Scripts\python experiments\run_experiments.py` |
 | Time and LLM calls per agent | `.venv\Scripts\python experiments\run_agent_times.py 10 50 100` |
 | Charts for the report | `.venv\Scripts\python experiments\make_plots.py` |

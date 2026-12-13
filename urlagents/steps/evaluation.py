@@ -9,9 +9,6 @@
 #   alır (majority_class_accuracy). Macro F1 dört sınıfın F1'inin düz ortalamasıdır: az görülen malware de
 #   benign kadar önemli sayılır. Bu yüzden "en iyi algoritma" macro F1'e göre seçilir.
 #
-# [DEMO] Rapora alan ekleme (Ajan 6): test_records zaten kaydediliyor -> yalnızca adını
-#   prompts.py -> TASK_AGENTS["evaluation"]["must_report"] listesine ekleyin. Yeni bir değer için
-#   aşağıdaki son ws.record sözlüğüne ekleyin.
 from itertools import combinations
 
 import numpy as np

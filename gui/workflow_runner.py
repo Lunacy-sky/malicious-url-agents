@@ -96,7 +96,6 @@ def monitor():
             check = "numbers verified" if e["number_check"] == "passed" else f"⚠ numbers {e['number_check']}"
             feed.markdown(f":{color}-badge[report: {e['status']}] `{e['time'][11:]}` **{title(e['step'])} → main agent** "
                           f"({e['seconds']:.0f} s, {check}): {e['text']}")
-            # [DEMO] Rapora eklenen yeni alan (ws.record) burada, "All fields of this report" içinde de görünür.
             with feed.expander("All fields of this report (from the tools)", key=f"facts-{number}-{show_tools}"):
                 st.json(e["facts"], expanded=2)
         elif e["kind"] == "refused":

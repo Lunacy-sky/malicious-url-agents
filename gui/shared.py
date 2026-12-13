@@ -12,14 +12,14 @@ def get_session() -> Session:
     return Session()
 
 
-# [DEMO] "New session" düğmesi: config.yaml'daki değişiklik (parametre, ajanı kapatma) bundan sonra geçerli olur.
+# [TR] "New session" düğmesi: config.yaml'daki değişiklik (parametre, ajanı kapatma) bundan sonra geçerli olur.
 def new_session():
     """Reads config.yaml again and builds the agents anew. Files in the workspace stay."""
     get_session().stop()
     get_session.clear()
 
 
-# [DEMO] "Clear results" düğmesi: New session + çalışma alanındaki eski sonuçları siler (1_..6_ dosyaları, modeller,
+# [TR] "Clear results" düğmesi: New session + çalışma alanındaki eski sonuçları siler (1_..6_ dosyaları, modeller,
 #   state.json). Sağdaki görev ajanları "pending"e döner, Results ekranı "No results yet" der. Ajanlar çalışırken
 #   düğme kapalıdır: çalışan bir aracın dosyalarını silmek o adımı bozardı.
 def clear_results():

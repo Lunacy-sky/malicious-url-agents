@@ -10,11 +10,6 @@
 # [TR] Neden aykırı silmek en çok Naive Bayes'e yarar? NB her özellik için ortalama/varyans hesaplar,
 #   birkaç çok uzun URL bunları bozar. Ağaçlar yalnızca "eşikten büyük mü?" diye bakar, uç değerden etkilenmez.
 #
-# [DEMO] Rapora alan ekleme (Ajan 4) - gerçek modelle denendi:
-#   detect_outliers'daki ws.record sözlüğüne  "longest_url": int(df["url_length"].max()),
-#   prompts.py -> TASK_AGENTS["outlier_detection"]["must_report"] listesine "longest_url".
-#   outliers_percent zaten kaydediliyor: istenirse yalnızca adını must_report'a eklemek yeter.
-# [DEMO] Parametre: "contamination=0.02" -> daha çok kayıt işaretlenir. Ajan 4, 5, 6 yeniden çalışmalı (yeni plan).
 from sklearn.ensemble import IsolationForest
 
 from .features import feature_columns

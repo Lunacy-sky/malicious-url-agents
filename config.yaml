@@ -3,11 +3,6 @@
 # Change a value, save, and start the workflow again.
 # ---------------------------------------------------------------------------
 # [TR] Uygulamanın TÜM ayarları bu dosyadadır; kodda sabit (hard-coded) parametre yoktur.
-# [DEMO] Hocanın "bir parametreyi değiştir / bir ajanı kapat" isteklerinin çoğu BURADA yapılır.
-#   1) Değeri değiştir  2) Kaydet  3) Arayüzde "New session" düğmesine bas (dosya yeniden okunur)
-#   4) İsteği yeniden yaz. (Uygulamayı kapatıp açmaya gerek yok; .py değişirse yeniden başlat.)
-# [DEMO] Parametreyi dosyaya dokunmadan sohbetten de verebilirsiniz:
-#   "Set max_depth to 10 and run only the last two agents again."  -> yalnızca Ajan 5 ve 6 çalışır.
 
 llm:
   # [PDF 2.1] "Any language model supported by the library may be used (hosted or local)."
@@ -16,7 +11,7 @@ llm:
   provider: ollama                         # ollama | openai_compatible
   model: qwen3-agents                      # created from qwen3:8b by scripts/setup_ollama.py
   api_base: http://localhost:11434/v1      # [TR] Ollama'nın OpenAI uyumlu adresi (bu bilgisayar)
-  temperature: 0.0                         # [TR] 0 = her seferinde aynı cevaba en yakın (tekrarlanabilir demo)
+  temperature: 0.0                         # [TR] 0 = her seferinde aynı cevaba en yakın (tekrarlanabilir sonuç)
   max_tokens: 900                          # [TR] LLM'in tek cevapta üretebileceği en fazla token
   timeout_seconds: 600
   extra_body: {reasoning_effort: none}     # switches off the long "thinking" output of Qwen3
@@ -28,7 +23,7 @@ llm:
 
 # Switch a task agent off by writing false. Agents 3, 5 and 6 depend on the earlier
 # outputs; agent 4 (outlier detection) can be switched off without any other change.
-# [DEMO] "Bir ajanı kapat" isteği: ilgili satırı false yap -> kaydet -> New session -> analizi çalıştır.
+# [TR] Bir ajanı kapatmak: ilgili satırı false yap -> kaydet -> New session -> analizi çalıştır.
 #   outlier_detection: false -> sorunsuz çalışır; Ajan 5, Ajan 3'ün çıktısını (3_train.parquet) kullanır.
 #     Etkisi: Naive Bayes'in F1'i biraz düşer (aykırı değerler ortalama/varyansı bozar), ağaçlar neredeyse aynı kalır.
 #   evaluation: false -> modeller eğitilir ama kalite ölçülmez; ana ajan "en iyi algoritma" diyemez.

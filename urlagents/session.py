@@ -5,7 +5,7 @@ nothing starts without the approval of the user, tasks run in order, a failed ta
 repeated once, parameter values come from the user, and numbers in a report come from the tools.
 """
 # =====================================================================================================
-# [TR] SİSTEMİN KALBİ. Sunumda en çok bu dosya sorulur. İçindekiler:
+# [TR] Sistemin çekirdeği. İçindekiler:
 #   TaskAgent  : bir görev ajanı (6 tane oluşturulur). __call__ = başlatma mesajı girer, rapor çıkar.
 #   MainAgent  : ana ajan (orchestrator). Görev ajanları onun "managed_agents"ıdır.
 #   Session    : bir kullanıcı konuşması. Ajanları kurar (_build_agents), araçları çalıştırır (_run_tool),
@@ -183,7 +183,7 @@ class TaskAgent(ToolCallingAgent):
             raise Stopped()
         # [TR] 4) Raporun denetimi. facts = araçların ws.record(...) ile kaydettiği sayılar (gerçek değerler).
         facts = {t: s.ws.facts(self.step)[t] for t in self.used_tools if t in s.ws.facts(self.step)}
-        # [DEMO] must_report'a eklenen alan LLM raporunda yoksa program buraya kendisi ekler.
+        # [TR] must_report'a eklenen alan LLM raporunda yoksa program buraya kendisi ekler.
         forgotten = missing_fields(text, facts, TASK_AGENTS[self.step]["must_report"]) if status == "ok" else []
         if forgotten:
             text += f" [Added by the program from the tool results: {', '.join(forgotten)}]"
@@ -245,7 +245,7 @@ class Session:
         self._build_agents()
 
     # ---- agents ----------------------------------------------------------
-    # [DEMO] "Bir ajanı kapat": config.yaml -> agents -> <ajan>: false. Bu fonksiyon False döner,
+    # [TR] Bir ajanı kapatmak: config.yaml -> agents -> <ajan>: false. Bu fonksiyon False döner,
     #   ajan hiç oluşturulmaz, ana ajanın listesinde görünmez ve prompt'ta "Switched off" olarak yazılır.
     def enabled(self, step: str) -> bool:
         return bool(self.cfg["agents"].get(step, True))

@@ -8,11 +8,6 @@
 #   TASK_AGENT_PROMPT + TASK_AGENTS ve MAIN_AGENT_PROMPT buradan kopyalanabilir.
 # [DİKKAT] Üç tırnaklı metinlerin İÇİNE yazılan her şey LLM'e gider. Açıklamaları yalnızca '#' satırlarına yazın.
 #
-# [DEMO] "Bir ajanın raporuna alan ekle" isteği iki adımdır:
-#   1) urlagents/steps/<ajan>.py içinde ws.record(...) sözlüğüne alanı ekle (değer araç tarafından hesaplanır)
-#   2) Aşağıda o ajanın "must_report" listesine alanın ADINI ekle
-#   Sonra uygulamayı yeniden başlat (.py değişti). LLM alanı yazmayı unutursa program raporun sonuna
-#   "[Added by the program from the tool results: ...]" diye kendisi ekler (session.py -> TaskAgent.__call__).
 #
 # One entry per task agent:
 #   role     - what the agent does (also shown to the main agent)
@@ -47,7 +42,6 @@ TASK_AGENTS = {
     # Ajan 4 - Outlier Detection  (araçlar: steps/outliers.py). İki kez başlar: önce işaretler (detect),
     # kullanıcı onay verirse ikinci başlatmada siler (remove). Hangi aracın sırası geldiğine
     # session.py -> TaskAgent.sequence karar verir.
-    # [DEMO] Örnek alan: "must_report": ["longest_url", "outliers_found", "outliers_removed"]
     "outlier_detection": {
         "role": "Detects outliers in the training data; deletes them only when told that the user approved. "
                 "Parameters: contamination, iqr_factor.",
