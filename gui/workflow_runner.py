@@ -13,7 +13,7 @@ import json
 import pandas as pd
 import streamlit as st
 
-from gui.shared import get_session, new_session
+from gui.shared import clear_results, get_session, new_session
 from urlagents.workspace import STEPS
 
 BADGES = {"pending": ("waiting", "gray"), "running": ("running", "blue"), "done": ("done", "green"),
@@ -132,10 +132,13 @@ def llm_calls():
 
 
 session = get_session()
-head, stop, new = st.columns([6, 1, 1.3], vertical_alignment="bottom")
+head, stop, new, clear = st.columns([5, 1, 1.3, 1.3], vertical_alignment="bottom")
 head.title("Workflow Runner & Agent Monitor")
 stop.button("Stop", on_click=lambda: get_session().stop(), width="stretch", help="Stops after the current step")
-new.button("New session", on_click=new_session, width="stretch", help="Reads config.yaml again and clears the conversation")
+new.button("New session", on_click=new_session, width="stretch",
+           help="Reads config.yaml again and clears the conversation. Results in the workspace stay.")
+clear.button("Clear results", on_click=clear_results, width="stretch", disabled=session.running,
+             help="New session, and also deletes the results of the last run: every task agent is pending again")
 st.caption(f"Language model: {session.cfg['llm']['model']} at {session.cfg['llm']['api_base']}")
 
 monitor()

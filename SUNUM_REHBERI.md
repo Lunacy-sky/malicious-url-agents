@@ -129,6 +129,8 @@ Yorumlar kodun davranışını değiştirmez. `tools.py` içindeki docstring'ler
 
 **Altın kural:** `config.yaml` değişti → arayüzde **New session**. Bir `.py` dosyası değişti → terminalde `Ctrl+C`, uygulamayı **yeniden başlat**.
 
+**New session ve Clear results farkı:** New session sohbeti temizler ve `config.yaml`'ı yeniden okur, ama çalışma alanındaki sonuçlar kalır (sağdaki ajanlar "done" görünmeye devam eder; değişen parametreden etkilenen adımlar "stale" olur ve yalnızca onlar yeniden çalışır). **Clear results** buna ek olarak `workspace/` içindeki eski sonuçları siler: bütün ajanlar "pending" olur, Results ekranı boşalır. Ajanlar çalışırken Clear results düğmesi kapalıdır (`gui/shared.py` → `clear_results`).
+
 ### A. Parametre değiştirmek
 
 **Sohbetten (en hızlısı):** *Set max_depth to 10 and run only the last two agents again.* Yalnızca Ajan 5 ve 6 çalışır, yaklaşık 1 dakika.
