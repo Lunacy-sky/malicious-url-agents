@@ -55,6 +55,7 @@ def train_models(ws, cfg, max_depth=None, min_samples_leaf=None, n_estimators=No
         params["naive_bayes"]["var_smoothing"] = float(var_smoothing)
 
     results = {}
+    ws.path("models").mkdir(parents=True, exist_ok=True)
     for name in ALGORITHMS:
         # [TR] Her algoritma AYRI bir Python sürecinde eğitilir (train_worker.py). Böylece her birinin
         #   tepe bellek kullanımı (peak memory, PDF 2.4 "resource usage") diğerlerinden bağımsız ölçülür.

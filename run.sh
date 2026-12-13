@@ -50,6 +50,12 @@ if [ ! -f data/raw/malicious_phish.csv ]; then
     echo
 fi
 
+if curl -s -m 2 "http://localhost:$PORT/_stcore/health" >/dev/null 2>&1; then
+    echo "  Port $PORT is already in use - an older copy of the application is probably still running."
+    echo "  Stop it first (Ctrl+C in its terminal), then run this script again."
+    exit 1
+fi
+
 echo "[4/4] Application: http://localhost:$PORT   (Ctrl+C to stop)"
 if [ -z "$NO_BROWSER" ]; then
     (for _ in $(seq 90); do

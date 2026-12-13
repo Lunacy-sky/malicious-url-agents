@@ -58,6 +58,13 @@ echo   https://www.kaggle.com/datasets/sid321axn/malicious-urls-dataset into dat
 echo.
 
 :start
+curl -s -m 2 http://localhost:%PORT%/_stcore/health >nul 2>nul || goto launch
+echo.
+echo   Port %PORT% is already in use - an older copy of the application is probably still running.
+echo   Close that window or terminal first, then start run.bat again.
+goto end
+
+:launch
 echo [4/4] Application: http://localhost:%PORT%   (close this window to stop it)
 if not defined NO_BROWSER start "" /b powershell -NoProfile -WindowStyle Hidden -Command "for ($i = 0; $i -lt 90; $i++) { try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 1 http://localhost:%PORT%/_stcore/health | Out-Null; Start-Process http://localhost:%PORT%; break } catch { Start-Sleep 1 } }"
 .venv\Scripts\python -m streamlit run app.py --server.headless true --server.port %PORT%

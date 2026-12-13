@@ -36,6 +36,7 @@ class Workspace:
         return self.dir / name
 
     def save(self, df: pd.DataFrame, name: str) -> str:
+        self.dir.mkdir(parents=True, exist_ok=True)      # [TR] klasör çalışma sırasında silindiyse yeniden oluşur
         df.to_parquet(self.path(name), index=False)
         return name
 
@@ -45,6 +46,7 @@ class Workspace:
         return pd.read_parquet(self.path(name), columns=columns)
 
     def save_json(self, obj, name: str) -> str:
+        self.dir.mkdir(parents=True, exist_ok=True)
         self.path(name).write_text(json.dumps(obj, indent=2), encoding="utf-8")
         return name
 
@@ -66,6 +68,7 @@ class Workspace:
         with self._lock:
             for file in [*self.dir.glob("[1-6]_*"), *self.dir.glob("models/*.joblib")]:
                 file.unlink()
+            (self.dir / "models").mkdir(parents=True, exist_ok=True)
             self.state = self._empty_state()
             self.write_state()
 
