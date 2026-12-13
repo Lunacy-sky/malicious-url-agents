@@ -17,3 +17,14 @@ def new_session():
     """Reads config.yaml again and builds the agents anew. Files in the workspace stay."""
     get_session().stop()
     get_session.clear()
+
+
+# [DEMO] "Clear results" düğmesi: New session + çalışma alanındaki eski sonuçları siler (1_..6_ dosyaları, modeller,
+#   state.json). Sağdaki görev ajanları "pending"e döner, Results ekranı "No results yet" der. Ajanlar çalışırken
+#   düğme kapalıdır: çalışan bir aracın dosyalarını silmek o adımı bozardı.
+def clear_results():
+    """Like New session, and also deletes the results of the old run from the workspace."""
+    session = get_session()
+    session.stop()
+    session.ws.reset()
+    get_session.clear()
